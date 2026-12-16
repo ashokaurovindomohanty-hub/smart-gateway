@@ -6,5 +6,4 @@ halo.addEventListener('click',()=>{
  gate.style.boxShadow="0 0 100px gold, 0 0 200px cyan";
  gate.style.transform="scale(1.2)";
  location.href='dashboard.html';
- document.body.style.background="radial-gradient(circle, #0a2a5a, #050a1e)";
 });
