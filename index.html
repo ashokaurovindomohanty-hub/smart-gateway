@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body { background: #050a1e; overflow:hidden; margin:0; }
+.halo { width:200px; height:200px; border:2px solid #00ffff; border-radius:50%; box-shadow:0 0 40px #00ffff; animation: pulse 2s infinite; margin:100px auto; }
+@keyframes pulse { 0%{transform:scale(1); opacity:1} 50%{transform:scale(1.1); opacity:0.7} 100%{transform:scale(1); opacity:1} }
+.gate { width:300px; height:400px; border:2px solid gold; margin:0 auto; box-shadow:0 0 30px gold; }
+.trail { width:4px; height:100px; background: linear-gradient(#00ffff, transparent); animation: move 1s linear infinite; margin:0 auto; }
+@keyframes move { from{transform:translateY(-100px)} to{transform:translateY(300px)} }
+</style>
+</head>
+<body>
+<div class="halo"></div>
+<div class="trail"></div>
+<div class="gate"></div>
+</body>
+</html>
