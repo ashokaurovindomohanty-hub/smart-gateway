@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Iron Suit Lab - Project 1</title>
+<style>
+body{background:#02010a;color:cyan;font-family:sans-serif;text-align:center;padding:40px}
+.card{border:1px solid gold;padding:30px;max-width:600px;margin:auto;background:rgba(255,215,0,0.05);box-shadow:0 0 30px gold;border-radius:16px}
+button{background:gold;color:black;padding:12px 24px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;margin:10px}
+.hydro{height:20px;background:#111;border:1px solid cyan;border-radius:10px;overflow:hidden;margin:15px 0}
+.fill{height:100%;width:50%;background:linear-gradient(90deg,cyan,gold);transition:0.5s}
+</style>
+</head>
+<body>
+<h1>⚡ IRON SUIT LAB - PROJECT 1</h1>
+<div class="card">
+<h2>Hydraulic Power Core</h2>
+<div class="hydro"><div id="fill" class="fill"></div></div>
+<p>Strength Multiplier: <span id="power">5x</span></p>
+<button onclick="boost()">BOOST HYDRAULICS</button>
+<button onclick="reset()">RESET</button>
+<p style="color:gold;margin-top:20px">Titanium Frame • Electro-Hydraulic Actuators • AI Balance</p>
+</div>
+<script>
+let p=5;
+function boost(){
+ p = p>=10?10:p+1;
+ document.getElementById('fill').style.width=(p*10)+'%';
+ document.getElementById('power').innerText=p+'x';
+}
+function reset(){
+ p=5;
+ document.getElementById('fill').style.width='50%';
+ document.getElementById('power').innerText='5x';
+}
+</script>
+</body>
+</html>
