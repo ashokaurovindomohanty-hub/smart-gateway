@@ -32,3 +32,19 @@ function shutdown(){
  gctx.clearRect(0,0,600,120); x=0;
  document.getElementById('fission').style.color='#7ef9ff';
 }
+let audio, osc;
+function startHum(){
+ audio = new (window.AudioContext||window.webkitAudioContext)();
+ osc = audio.createOscillator(); let gain=audio.createGain();
+ osc.frequency.value=60; gain.gain.value=0.05;
+ osc.connect(gain); gain.connect(audio.destination); osc.start();
+}
+function stopHum(){ if(osc){osc.stop(); audio.close();} }
+function alertCheck(){
+ if(field>85 && field<100) document.body.style.boxShadow="0 0 30px gold inset";
+ else if(field==100) {document.body.style.boxShadow="0 0 40px #00ff88 inset"; if(navigator.vibrate) navigator.vibrate(200);}
+ else document.body.style.boxShadow="none";
+}
+// hook into ignite/shutdown
+const _ignite=ignite; ignite=()=>{ startHum(); _ignite(); let a=setInterval(()=>{alertCheck(); if(field>=100) clearInterval(a)},150);}
+const _shutdown=shutdown; shutdown=()=>{ stopHum(); document.body.style.boxShadow="none"; _shutdown();}
