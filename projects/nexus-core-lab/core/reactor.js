@@ -19,6 +19,12 @@ function ignite(){
   localStorage.setItem('nexusMW', Math.floor(field*12.5));
   draw(field);
   if(field>=100) clearInterval(intv);
+if(field>=100){
+ clearInterval(intv);
+ let logs = JSON.parse(localStorage.getItem('nexusLogs')||'[]');
+ logs.push({time:new Date().toISOString(), mw:1250, temp:150});
+ localStorage.setItem('nexusLogs', JSON.stringify(logs));
+}
  },150);
 }
 function shutdown(){

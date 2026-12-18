@@ -26,6 +26,8 @@ setInterval(()=>{
   document.getElementById('mw').innerText = localStorage.getItem('nexusMW') || 0;
 },500);
 </script>
+<details style="margin-top:15px;color:#7ef9ff"><summary>📦 Burn Logs</summary><pre id="logs" style="text-align:left;background:#001122;padding:10px;max-height:120px;overflow:auto"></pre></details>
+<script>setInterval(()=>{document.getElementById('logs').innerText=localStorage.getItem('nexusLogs')||'[]'},1000)</script>
 </div>
 <script>
 let p=5;
