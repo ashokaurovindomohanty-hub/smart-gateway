@@ -1,17 +1,14 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <title>NEXUS CORE LAB</title>
-  <link rel="stylesheet" href="style.css">
-</head>
+<html><head><title>NEXUS CORE LAB</title><link rel="stylesheet" href="style.css"></head>
 <body>
-  <h1>⚛️ NEXUS CORE LAB</h1>
-  <div id="reactor">
-    <div>Fission Core: <span id="fission">OFF</span></div>
-    <div>Fusion Bottle: <span id="fusion">IDLE</span></div>
-    <div>Containment: <span id="field">0%</span></div>
-    <button onclick="ignite()">IGNITE CORE</button>
-  </div>
-  <script src="core/reactor.js"></script>
-</body>
-</html>
+<h1>⚛️ NEXUS CORE LAB</h1>
+<p>Hybrid Fission-Fusion Containment Facility</p>
+<div id="lab">
+  <div class="panel"><h3>Fission Core</h3><span id="fission">OFF</span><div class="bar"><div id="f-bar"></div></div><small>Neutron Flux: <span id="flux">0</span> n/s</small></div>
+  <div class="panel"><h3>Fusion Bottle</h3><span id="fusion">IDLE</span><div class="bar"><div id="u-bar"></div></div><small>Plasma Temp: <span id="temp">0</span> MK</small></div>
+  <div class="panel"><h3>Containment</h3><span id="field">0%</span><div class="bar"><div id="c-bar"></div></div><small>Output: <span id="power">0</span> MW</small></div>
+</div>
+<canvas id="graph" width="600" height="120"></canvas>
+<button onclick="ignite()">IGNITE CORE</button> <button onclick="shutdown()">SCRAM</button>
+<script src="core/reactor.js"></script>
+</body></html>
