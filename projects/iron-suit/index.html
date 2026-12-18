@@ -20,6 +20,12 @@ button{background:gold;color:black;padding:12px 24px;border:none;border-radius:8
 <button onclick="boost()">BOOST HYDRAULICS</button>
 <button onclick="reset()">RESET</button>
 <p style="color:gold;margin-top:20px">Titanium Frame • Electro-Hydraulic Actuators • AI Balance</p>
+<div id="nexus-feed" style="border:1px solid #7ef9ff;padding:10px;margin:15px 0;color:#7ef9ff;border-radius:8px">⚛️ NEXUS FEED: <span id="mw">0</span> MW</div>
+<script>
+setInterval(()=>{
+  document.getElementById('mw').innerText = localStorage.getItem('nexusMW') || 0;
+},500);
+</script>
 </div>
 <script>
 let p=5;
@@ -33,6 +39,4 @@ function reset(){
  document.getElementById('fill').style.width='50%';
  document.getElementById('power').innerText='5x';
 }
-</script>
-</body>
-</html>
+</script> </body> </html> 

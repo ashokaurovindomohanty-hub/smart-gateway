@@ -16,6 +16,7 @@ function ignite(){
   document.getElementById('f-bar').style.width=field+'%';
   document.getElementById('c-bar').style.width=field+'%';
   document.getElementById('u-bar').style.width=(temp/1.5)+'%';
+  localStorage.setItem('nexusMW', Math.floor(field*12.5));
   draw(field);
   if(field>=100) clearInterval(intv);
  },150);
