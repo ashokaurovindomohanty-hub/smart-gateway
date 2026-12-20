@@ -1,0 +1,8 @@
+body{ background:#020b1a; color:#7ef9ff; font-family:monospace; text-align:center; }
+#reactor{ border:1px solid #7ef9ff; padding:20px; margin:20px; box-shadow:0 0 20px #7ef9ff; }
+button{ background:#7ef9ff; color:#020b1a; padding:10px 20px; border:none; cursor:pointer; }
+#lab{display:flex;gap:15px;justify-content:center;flex-wrap:wrap;margin:20px}
+.panel{border:1px solid #7ef9ff;padding:15px;width:170px;background:#0a1a33;box-shadow:0 0 15px #7ef9ff33}
+.bar{height:8px;background:#001122;margin:8px 0;border:1px solid #7ef9ff}
+.bar div{height:100%;background:#7ef9ff;width:0%;transition:0.2s}
+#graph{border:1px solid #7ef9ff;background:#001122;margin:15px auto;display:block}
