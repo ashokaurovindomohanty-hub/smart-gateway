@@ -257,6 +257,22 @@
     .manual-mode .balance-readout { color: var(--amber); }
 
     .weapon-panel { grid-column: 1 / -1; }
+    .visual-panel { grid-column: 1 / -1; }
+    .suit-viewer {
+      position: relative;
+      height: clamp(280px, 48vw, 430px);
+      margin-top: 17px;
+      overflow: hidden;
+      border: 1px solid rgba(103, 232, 249, .15);
+      border-radius: 12px;
+      background: radial-gradient(ellipse at 50% 45%, rgba(86, 59, 157, .2), transparent 58%), #0a0c19;
+    }
+
+    .suit-viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .viewer-hint { position: absolute; right: 12px; bottom: 11px; margin: 0; color: #a4a8c0; font-size: 9px; letter-spacing: .08em; pointer-events: none; }
+    .viewer-status { position: absolute; top: 50%; left: 50%; margin: 0; color: var(--muted); font-size: 11px; text-align: center; transform: translate(-50%, -50%); pointer-events: none; }
+    .viewer-status:empty { display: none; }
+
     .weapon-grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr; align-items: center; gap: 25px; margin-top: 18px; }
     .shield-display { display: flex; align-items: center; gap: 14px; }
 
@@ -326,6 +342,8 @@
       .systems-grid { grid-template-columns: 1fr; }
       .panel { padding: 20px; }
       .weapon-panel { grid-column: auto; }
+      .visual-panel { grid-column: auto; }
+      .suit-viewer { height: 330px; }
       .arc-layout { grid-template-columns: 132px 1fr; gap: 20px; }
       .energy-orbit { width: 128px; }
       .stabilizer-layout { grid-template-columns: 1fr 120px; }
@@ -467,6 +485,20 @@
         </div>
         <p class="defense-disclaimer" id="drill-status" aria-live="polite">Training range idle · sensor values are mock data. Defensive interface only — no weapons, targeting, or external systems are connected.</p>
       </section>
+
+      <section class="panel visual-panel" aria-labelledby="visual-title">
+        <div class="panel-header">
+          <div>
+            <p class="panel-index">05 / Visual</p>
+            <h2 class="panel-title" id="visual-title">Iron Suit Model</h2>
+          </div>
+          <span class="badge">Interactive preview</span>
+        </div>
+        <div class="suit-viewer" id="suit-viewer">
+          <p class="viewer-status" id="viewer-status" role="status" aria-live="polite">Loading 3D suit preview…</p>
+          <p class="viewer-hint" aria-hidden="true">DRAG TO ROTATE · SCROLL TO ZOOM</p>
+        </div>
+      </section>
     </div>
     <footer class="page-footer">Empire Labs · Prototype interface · Simulation mode</footer>
   </main>
@@ -542,6 +574,173 @@
         byId("balance-value").textContent = `${value}%`;
       }, 1800);
     })();
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module">
+    async function createViewer() {
+    const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+    const { OrbitControls } = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js");
+      const viewer = document.getElementById("suit-viewer");
+      const status = document.getElementById("viewer-status");
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+      camera.position.set(4.5, 3.2, 7.5);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      renderer.domElement.setAttribute("aria-label", "Rotating 3D model of a simulated armored suit");
+      renderer.domElement.tabIndex = 0;
+      viewer.prepend(renderer.domElement);
+      status.textContent = "";
+
+      scene.add(new THREE.HemisphereLight(0xc8d7ff, 0x171026, 2.1));
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 3.2);
+      keyLight.position.set(4, 7, 5);
+      scene.add(keyLight);
+
+      const cyanLight = new THREE.PointLight(0x20ddff, 18, 8);
+      cyanLight.position.set(-3, 2.7, 2);
+      scene.add(cyanLight);
+
+      const purpleLight = new THREE.PointLight(0x8c4dff, 20, 9);
+      purpleLight.position.set(2, 2.2, -3);
+      scene.add(purpleLight);
+
+      const suit = new THREE.Group();
+      scene.add(suit);
+
+      const armor = new THREE.MeshStandardMaterial({
+        color: 0x9ba8bb,
+        metalness: 0.82,
+        roughness: 0.27,
+        emissive: 0x170c31,
+        emissiveIntensity: 0.35
+      });
+      const darkArmor = new THREE.MeshStandardMaterial({
+        color: 0x30364b,
+        metalness: 0.78,
+        roughness: 0.34
+      });
+      const cyanGlow = new THREE.MeshStandardMaterial({
+        color: 0x82f5ff,
+        metalness: 0.45,
+        roughness: 0.2,
+        emissive: 0x00dfff,
+        emissiveIntensity: 2.4
+      });
+      const purpleGlow = new THREE.MeshStandardMaterial({
+        color: 0xd4b9ff,
+        metalness: 0.4,
+        roughness: 0.22,
+        emissive: 0x7c3aed,
+        emissiveIntensity: 1.5
+      });
+
+      function addBox(parent, size, position, material) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+        mesh.position.set(...position);
+        parent.add(mesh);
+        return mesh;
+      }
+
+      function addCylinder(parent, radius, height, position, material, radialSegments = 16) {
+        const mesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(radius, radius, height, radialSegments),
+          material
+        );
+        mesh.position.set(...position);
+        parent.add(mesh);
+        return mesh;
+      }
+
+      function addLimb(parent, start, end, radius, material) {
+        const from = new THREE.Vector3(...start);
+        const to = new THREE.Vector3(...end);
+        const direction = new THREE.Vector3().subVectors(to, from);
+        const mesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(radius * 0.9, radius, direction.length(), 12),
+          material
+        );
+        mesh.position.copy(from).add(to).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+        parent.add(mesh);
+        return mesh;
+      }
+
+      // Core frame and torso plating.
+      addBox(suit, [1.32, 1.12, 0.72], [0, 2.05, 0], darkArmor);
+      addBox(suit, [1.18, 0.78, 0.76], [0, 2.22, 0.06], armor);
+      addBox(suit, [1.08, 0.24, 0.78], [0, 2.68, 0.04], armor);
+      addBox(suit, [0.52, 0.24, 0.08], [0, 2.22, 0.47], darkArmor);
+      const chestCore = addCylinder(suit, 0.2, 0.1, [0, 2.22, 0.53], cyanGlow, 24);
+      chestCore.rotation.x = Math.PI / 2;
+      addCylinder(suit, 0.49, 0.26, [0, 1.47, 0], darkArmor);
+      addBox(suit, [0.86, 0.22, 0.7], [0, 1.31, 0], armor);
+
+      // Helmet shell, visor, and illuminated eye slits.
+      addBox(suit, [0.88, 0.72, 0.74], [0, 3.13, 0], armor);
+      addBox(suit, [0.7, 0.17, 0.78], [0, 3.51, 0], darkArmor);
+      addBox(suit, [0.68, 0.2, 0.06], [0, 3.18, 0.4], darkArmor);
+      addBox(suit, [0.22, 0.055, 0.035], [-0.16, 3.2, 0.44], cyanGlow);
+      addBox(suit, [0.22, 0.055, 0.035], [0.16, 3.2, 0.44], cyanGlow);
+      addBox(suit, [0.18, 0.28, 0.79], [-0.48, 3.1, 0], darkArmor);
+      addBox(suit, [0.18, 0.28, 0.79], [0.48, 3.1, 0], darkArmor);
+
+      // Articulated shoulders, arms, gauntlets, and legs.
+      for (const side of [-1, 1]) {
+        addBox(suit, [0.46, 0.38, 0.78], [side * 0.83, 2.52, 0], armor);
+        addLimb(suit, [side * 0.84, 2.36, 0], [side * 0.98, 1.78, 0], 0.2, darkArmor);
+        addLimb(suit, [side * 0.98, 1.72, 0], [side * 1.02, 1.1, 0.02], 0.17, armor);
+        addCylinder(suit, 0.2, 0.27, [side * 1.03, 0.99, 0.02], darkArmor);
+        addLimb(suit, [side * 0.39, 1.25, 0], [side * 0.43, 0.63, 0], 0.25, armor);
+        addLimb(suit, [side * 0.43, 0.59, 0], [side * 0.45, 0.12, 0.04], 0.19, darkArmor);
+        addBox(suit, [0.48, 0.2, 0.68], [side * 0.45, 0.08, 0.18], armor);
+        addBox(suit, [0.12, 0.22, 0.08], [side * 0.83, 2.53, 0.41], purpleGlow);
+      }
+
+      addCylinder(suit, 1.25, 0.06, [0, -0.07, 0], darkArmor, 32);
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 1.85, 0);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.minDistance = 4.5;
+      controls.maxDistance = 10;
+      controls.maxPolarAngle = Math.PI * 0.86;
+      controls.autoRotate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      controls.autoRotateSpeed = 0.35;
+
+      function resizeViewer() {
+        const { width, height } = viewer.getBoundingClientRect();
+        if (!width || !height) return;
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height, false);
+      }
+
+      const resizeObserver = new ResizeObserver(resizeViewer);
+      resizeObserver.observe(viewer);
+      resizeViewer();
+
+      renderer.setAnimationLoop(() => {
+        controls.update();
+        renderer.render(scene, camera);
+      });
+    }
+
+    createViewer().catch((error) => {
+      document.getElementById("viewer-status").textContent = "3D preview unavailable. Check your connection and reload.";
+      console.error("Unable to initialize the 3D suit viewer:", error);
+    });
   </script>
 </body>
 </html>
